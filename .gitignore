@@ -1,0 +1,12 @@
+# Build artifacts
+*.o
+*.elf
+*.bin
+build/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
