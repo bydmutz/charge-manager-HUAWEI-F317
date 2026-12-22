@@ -57,14 +57,28 @@ bool f317_read_pack(...);             /* ya viene en pack.c (no reimplementar) *
    `DM_PROGRAM`, escribir cabecera + sello en el instalador y borrar
    solo ese sector en el rearme.
 6. **Integración**: llamar `dm_session_boot` al entrar, `dm_session_start`
-   solo con acción explícita, `dm_session_service` en el loop y
-   `dm_session_stop` ante salida. El gestor trabaja en modo exclusivo:
-   sin audio, grabación ni escritura a flash mientras regula.
+   solo con acción explícita (o por borde USB para autostart en
+   fondo), `dm_session_service` en el loop y `dm_session_stop` ante
+   salida. En modo fondo el host sigue usable (audio incluido); solo
+   se inhibe la regulación durante escrituras a flash del host
+   (p. ej. el autoguardado de batería baja).
 7. **Validación**: primero el supervisor con dobles en PC
    (`manager/check*.py`, `bench_stop/check.py` adaptando los mocks),
    después el ciclo completo en RAM, recién entonces instalado y con
    carga supervisada. Correlación externa A4↔ΔV_sense antes de carga
    desatendida.
+
+## Protección de batería baja (lado host)
+
+El gestor de carga no apaga el equipo: eso es del host. Ejemplo
+portable en `examples/low_battery_logic.h` (máquina de umbrales pura,
+sin dependencias de hardware): aviso a 3400 mV, autoguardado a
+3200 mV y apagado a 3100 mV (pack Ni-MH 3 celdas), con contadores
+persistentes e histéresis de recuperación a 3500 mV. El host aporta
+la lectura filtrada ~1 Hz, la UI de prompt (slot elegible, timeout al
+slot actual), su función de guardado y el apagado limpio. Muestreado
+solo sin USB: con USB el gestor está cargando y la tensión bajo
+corriente no representa descarga.
 
 ## Para otro chip/modelo distinto
 

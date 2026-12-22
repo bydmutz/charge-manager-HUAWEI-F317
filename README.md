@@ -19,7 +19,7 @@ app keeps working (music, saving), and it stops by itself when full.
 | Session service | `session.c/.h`, `acquire.c`, `pack.c` | Copy as-is; connect via the callbacks below |
 | Per-unit calibration | `factory.c/.h` | Copy, then add/verify your unit's NV records — never transplant another unit's calibration |
 | Board services (F317 reference) | `board.c`, `inhibit.c`, `stop_regs.inc` | **Rewrite per model**: CHGR_CTRL0/1 addresses, GPIO banks/bits, ON sequence, current conversion |
-| Examples | `examples/` | Screen UI + background autostart, standalone `main`, one-use NOR seal with manual rearm |
+| Examples | `examples/` | Screen UI + background autostart, standalone `main`, one-use NOR seal with manual rearm, portable low-battery logic |
 
 ## Behaviour (validated on hardware, Dec 2026)
 
@@ -33,6 +33,10 @@ app keeps working (music, saving), and it stops by itself when full.
   current must read ~0 for 30 min to reach OBSERVED.
 - One-use seal per cycle (NOR sector): if the device resets mid-cycle,
   the next start refuses (ERROR 3) until a verified manual rearm.
+- Low-battery protection is host-side (`examples/low_battery_logic.h`):
+  warn at 3400 mV, autosave prompt at 3200 mV (choose slot, timeout
+  defaults to current slot), clean shutdown at 3100 mV — battery-only,
+  filtered/persistent readings. The charge profile floor stays 3000 mV.
 
 ## Quick porting checklist
 
